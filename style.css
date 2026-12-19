@@ -797,7 +797,7 @@ body {
   0%, 100% { transform: translate(-50%, -50%) scale(0.2) rotate(0deg); opacity: 0; }
   50% { transform: translate(-50%, -50%) scale(1.2) rotate(90deg); opacity: 1; }
 }
-.ok-btn.hand-hover { transform: translateY(0) scale(1.12); box-shadow: 0 0 0 4px #fff, 0 8px 24px rgba(78,195,255,0.8); }
+.ok-btn.hand-hover { transform: translateY(0) scale(calc(1.05 + var(--dwell, 0) * 0.15)); box-shadow: 0 0 0 calc(3px + var(--dwell, 0) * 7px) rgba(255,255,255,0.95), 0 8px 24px rgba(78,195,255,0.8); }
 
 /* ============= LANDSCAPE ============= */
 /* Reveal card becomes bigger (height-driven) and the OK button sits beside it */
