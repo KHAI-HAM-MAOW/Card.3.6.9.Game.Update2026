@@ -38,7 +38,7 @@
   let held = null;             // card currently held
   let okHover = false;
   let prevPalmX = null, prevPalmY = null, prevT = 0, palmVx = 0, palmVy = 0;
-  let okSince = 0, okToasted = false;
+  let okSince = 0, okToasted = false, okDwell = 0, prevFrameT = 0;
 
   // ---------- helpers ----------
   let toastTimer = null;
@@ -148,8 +148,9 @@
     else if (pinching && ratio > 0.46) pinching = false;
 
     // cursor = midpoint between thumb tip and index tip, mirrored like a mirror
-    const nx = 1 - (lm[4].x + lm[8].x) / 2;
-    const ny = (lm[4].y + lm[8].y) / 2;
+    const pt = isRevealing ? lm[8] : { x: (lm[4].x + lm[8].x) / 2, y: (lm[4].y + lm[8].y) / 2 };
+    const nx = 1 - pt.x;
+    const ny = pt.y;
     const tx = clamp((nx - 0.12) / 0.76, 0, 1) * innerWidth;
     const ty = clamp((ny - 0.12) / 0.76, 0, 1) * innerHeight;
     cur.x += (tx - cur.x) * 0.5;
@@ -169,23 +170,34 @@
     }
     prevPalmX = px; prevPalmY = py; prevT = now;
 
-    // ----- reveal screen: swipe the hand UP to confirm (ຕົກລົງ) -----
+    // ----- reveal screen: confirm (ຕົກລົງ) -----
+    //  1) pinch anywhere on the screen, or
+    //  2) poke the ຕົກລົງ button with the index finger (hold it there ~0.4 s)
     if (isRevealing) {
       if (held) release(false);
       setHover(null);
       const okVisible = okBtn.classList.contains('visible');
-      if (!okVisible) { okSince = 0; setLabel(''); return; }
+      if (!okVisible) { okSince = 0; okDwell = 0; setLabel(''); return; }
       if (!okSince) okSince = now;
-      setLabel('ປັດມືຂຶ້ນເພື່ອຕົກລົງ');
-      const rising = palmVy < -0.6;
-      okBtn.classList.toggle('hand-hover', rising);
-      // ignore the first 0.7 s so the pull gesture itself can't confirm by accident
-      if (now - okSince > 700 && !pinching && palmVy < -1.1) {
-        okSince = 0; prevPalmX = null; prevPalmY = null; palmVx = 0; palmVy = 0;
+      const r = okBtn.getBoundingClientRect();
+      const over = cur.x >= r.left - 12 && cur.x <= r.right + 12 && cur.y >= r.top - 12 && cur.y <= r.bottom + 12;
+      const armed = now - okSince > 600;     // ignore the first 0.6 s (the pull gesture itself)
+      if (over && !pinching) okDwell = Math.min(1, okDwell + (now - prevFrameT) / 400);
+      else okDwell = Math.max(0, okDwell - (now - prevFrameT) / 200);
+      prevFrameT = now;
+      okBtn.style.setProperty('--dwell', okDwell.toFixed(2));
+      okBtn.classList.toggle('hand-hover', over || okDwell > 0);
+      setLabel(over ? 'ຢຸດນິ້ວຈິ້ມໄວ້ເພື່ອຕົກລົງ' : 'ຈີບນິ້ວບ່ອນໃດກໍໄດ້ ຫຼື ຈິ້ມໃສ່ ຕົກລົງ');
+      if (armed && ((pinching && !wasPinching) || okDwell >= 1)) {
+        okSince = 0; okDwell = 0;
+        okBtn.style.removeProperty('--dwell');
         okBtn.click();
       }
       return;
     }
+    prevFrameT = now;
+    okDwell = 0;
+    okBtn.style.removeProperty('--dwell');
     okSince = 0;
     okBtn.classList.remove('hand-hover');
 
@@ -239,7 +251,7 @@
   function loop() {
     if (!running) return;
     const okShown = isRevealing && okBtn.classList.contains('visible');
-    if (okShown && !okToasted) { okToasted = true; toast('ປັດມືຂຶ້ນເພື່ອຕົກລົງ', 3500); }
+    if (okShown && !okToasted) { okToasted = true; toast('ຈີບນິ້ວບ່ອນໃດກໍໄດ້ ຫຼື ເອົານິ້ວຈິ້ມໃສ່ ຕົກລົງ', 4000); }
     if (!isRevealing) okToasted = false;
     if (landmarker && video.readyState >= 2 && video.currentTime !== lastVideoTime) {
       lastVideoTime = video.currentTime;
