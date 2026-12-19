@@ -33,23 +33,23 @@ const RANKS = ['2','3','4','5','6','7','8','9','10','J','Q','K','A'];
 // message: contextual line (smaller below)
 // img: per-rank reaction image (2-A)
 const RANK_DATA = {
-  '2':  { action: 'ລອດ',                              message: 'ເຈົ້າໄດ້ໃຊ້ດວງໄປແລ້ວ 50%',          img: 'images/card_2.jpeg'  },
-  '3':  { action: 'ດື່ມ 1 ຈອກ',                        message: '',                                     img: 'images/card_3.jpeg'  },
-  '4':  { action: 'ລອດ',                              message: 'ຍັງຖືວ່າໂຊດີເນາະ',                     img: 'images/card_4.jpeg'  },
-  '5':  { action: 'ລອດ',                              message: 'ຄວາມຊວຍອາດແມ່ນຄົນຕໍ່ໄປ',           img: 'images/card_5.jpeg'  },
-  '6':  { action: 'ດື່ມ 1 ຈອກ',                        message: '',                                     img: 'images/card_6.jpeg'  },
-  '7':  { action: 'ລອດ',                              message: 'ດວງດີ ລອງຊື້ເລກເບິ່ງເດີ',              img: 'images/card_7.jpeg'  },
-  '8':  { action: 'ລອດ',                              message: 'ລູກເທວະດາມາເກີດບໍ່ນິ',                img: 'images/card_8.jpeg'  },
-  '9':  { action: 'ດື່ມ 1 ຈອກ',                        message: '',                                     img: 'images/card_9.jpeg'  },
-  '10': { action: 'ລອດ',                              message: 'ເສຍດາຍບໍ່ໄດ້ກິນຊ້ຳ',                  img: 'images/card_10.jpeg' },
-  'J':  { action: 'ຄົນທາງຊ້າຍດື່ມ 1 ຈອກ',              message: '',                                     img: 'images/card_J.jpeg'  },
-  'Q':  { action: 'ຄົນທາງຂວາດື່ມ 1 ຈອກ',               message: '',                                     img: 'images/card_Q.jpeg'  },
-  'K':  { action: 'ຊວນຄົນທາງຊ້າຍ ແລະ ຂວາດື່ມ 1 ຈອກ',  message: '',                                     img: 'images/card_K.jpeg'  },
-  'A':  { action: 'ສັ່ງໃຜກໍ່ໄດ້ດື່ມ 1 ຈອກ',              message: 'ຫຼື ສັ່ງທັງໝົດດື່ມກໍ່ໄດ້',                  img: 'images/card_A.jpeg'  }
+  '2':  { action: 'ລອດ',                              message: 'ເຈົ້າໄດ້ໃຊ້ດວງໄປແລ້ວ 50%',          img: 'images/card_2.jpg'  },
+  '3':  { action: 'ດື່ມ 1 ຈອກ',                        message: '',                                     img: 'images/card_3.jpg'  },
+  '4':  { action: 'ລອດ',                              message: 'ຍັງຖືວ່າໂຊດີເນາະ',                     img: 'images/card_4.jpg'  },
+  '5':  { action: 'ລອດ',                              message: 'ຄວາມຊວຍອາດແມ່ນຄົນຕໍ່ໄປ',           img: 'images/card_5.jpg'  },
+  '6':  { action: 'ດື່ມ 1 ຈອກ',                        message: '',                                     img: 'images/card_6.jpg'  },
+  '7':  { action: 'ລອດ',                              message: 'ດວງດີ ລອງຊື້ເລກເບິ່ງເດີ',              img: 'images/card_7.jpg'  },
+  '8':  { action: 'ລອດ',                              message: 'ລູກເທວະດາມາເກີດບໍ່ນິ',                img: 'images/card_8.jpg'  },
+  '9':  { action: 'ດື່ມ 1 ຈອກ',                        message: '',                                     img: 'images/card_9.jpg'  },
+  '10': { action: 'ລອດ',                              message: 'ເສຍດາຍບໍ່ໄດ້ກິນຊ້ຳ',                  img: 'images/card_10.jpg' },
+  'J':  { action: 'ຄົນທາງຊ້າຍດື່ມ 1 ຈອກ',              message: '',                                     img: 'images/card_J.jpg'  },
+  'Q':  { action: 'ຄົນທາງຂວາດື່ມ 1 ຈອກ',               message: '',                                     img: 'images/card_Q.jpg'  },
+  'K':  { action: 'ຊວນຄົນທາງຊ້າຍ ແລະ ຂວາດື່ມ 1 ຈອກ',  message: '',                                     img: 'images/card_K.jpg'  },
+  'A':  { action: 'ສັ່ງໃຜກໍ່ໄດ້ດື່ມ 1 ຈອກ',              message: 'ຫຼື ສັ່ງທັງໝົດດື່ມກໍ່ໄດ້',                  img: 'images/card_A.jpg'  }
 };
 
 // Card back image (used on the back of all floating cards and the reveal flipper)
-const CARD_BACK = 'images/001.jpeg';
+const CARD_BACK = 'images/001.jpg';
 
 // Visible cards in arena = up to 5 simultaneously
 const MAX_VISIBLE = 10;
@@ -574,3 +574,15 @@ setVH();
     if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
   }, { once: true });
 });
+
+// ---------- IMAGE EXTENSION FALLBACK ----------
+// If an image is missing as .jpg try .jpeg (and the other way round) once, so the
+// game works whichever extension was uploaded to the images/ folder.
+window.addEventListener('error', (e) => {
+  const t = e.target;
+  if (!t || t.tagName !== 'IMG' || t.dataset.extTried) return;
+  const m = /^(.*)\.(jpe?g)(\?.*)?$/i.exec(t.getAttribute('src') || '');
+  if (!m) return;
+  t.dataset.extTried = '1';
+  t.src = m[1] + (m[2].toLowerCase() === 'jpg' ? '.jpeg' : '.jpg') + (m[3] || '');
+}, true);
