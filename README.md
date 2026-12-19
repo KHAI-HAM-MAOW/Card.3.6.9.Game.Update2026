@@ -16,6 +16,8 @@ and voice playback in Lao.
 - Fully responsive (mobile + tablet)
 - Lollipop gradient theme (pink-blue-purple)
 - Offline support via Service Worker
+- **Hand control via camera** (swipe to spin, pinch to pick a card, pull to open)
+- **Landscape mode**: bigger cards with standard spacing; reveal card scales up
 
 ## 🚀 Deploy to GitHub Pages
 
@@ -101,6 +103,8 @@ For each rank, record yourself saying the action + message in Lao:
 ├── index.html
 ├── style.css
 ├── game.js
+├── hand-control.js    (camera hand tracking)
+├── settings.js        (home-screen card customisation)
 ├── sw.js              (service worker for offline support)
 ├── README.md
 ├── images/            (14 image files)
@@ -142,3 +146,39 @@ GitHub Pages serves over HTTPS automatically so offline support works.
 - Service Worker for offline support
 - No build step required
 - 100% client-side
+
+## 🖐️ Hand Control (camera)
+
+Tap the hand button (top right). The browser asks for camera permission
+(needs HTTPS — GitHub Pages is fine). The MediaPipe model downloads on first
+use (~10 MB) and is cached by the service worker afterwards.
+
+| Gesture | Action |
+|---------|--------|
+| Swipe open hand left / right | Spin the card orbit |
+| Pinch thumb + index over a card | Pick the card up |
+| Keep pinching and pull up / out a little | Gold glow + sparkles = ready |
+| Release the pinch while glowing | Card opens |
+| Release the pinch before it glows | Card goes back down (not opened) |
+| Swipe hand **up** (on the reveal screen) | ຕົກລົງ / close the card |
+
+Video is processed on the device only.
+
+## 📐 Images
+
+Reaction images are shown with `object-fit: contain`, so **any aspect ratio
+(3:4, 9:16, …) is shown completely, never cropped**.
+Note: the file must be named `card_A.jpeg` (not `.jpg`) unless you change `RANK_DATA` in `game.js`.
+
+## 🔄 Updating images / audio
+The service worker is **network-first** for your own files: when online it always
+checks the server, so replacing `images/*.jpeg` or `audio/*.wav` shows up on the
+next load (offline still uses the last cached copy). GitHub Pages may take ~1 min
+to publish; if you ever need to force it, bump `CACHE_NAME` in `sw.js`.
+
+## ⚙️ Customising cards (Settings on the home screen)
+Tap the gear (top right of the home screen). For every rank you can change the
+picture (from the phone gallery/camera; resized but never cropped) and the action /
+message text, e.g. A: "ສັ່ງໃຜກໍ່ໄດ້ດື່ມ 1 ຈອກ" → "ກິນຄົນດຽວ". Saved on that device
+(localStorage + IndexedDB). ↺ resets one card, "ຣີເຊັດທັງໝົດ" resets everything.
+The recorded Lao voice is not changed by custom text.
